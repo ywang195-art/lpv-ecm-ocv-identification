@@ -27,7 +27,9 @@ switch upper(dataset)
     case 'SIM'
         chems = {'LFP', 'LMO', 'NMC', 'NCA'};
         q = find(strcmpi(chems, condition));
-        s = load_file(fullfile(data_root, 'simulation', ['sim_data_' chems{q} '.mat']));
+        f = fullfile(data_root, 'simulation', ['sim_data_' chems{q} '.mat']);
+        if ~isfile(f), generate_simulated_data(fullfile(data_root, 'simulation')); end
+        s = load_file(f);
         d.t = s.t(:); d.ib = s.ib(:); d.vb = s.vb(:); d.z = s.z(:);
         d.truth = struct('R0', s.R0(:), 'R1', s.R1(:), 'TAU1', s.TAU1(:), 'OCV', s.OCV(:));
         ks = [25 20 20 25];

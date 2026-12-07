@@ -3,13 +3,13 @@
 % and the validation on the other profiles are the same for every dataset.
 %
 %   dataset = 'SIM'  condition = 'LFP' | 'LMO' | 'NMC' | 'NCA'
-%                    (run generate_simulated_data.m first)
+%                    (simulated batteries, no download needed)
 %   dataset = 'NMC'  condition = 0 | 25 | 45                    (degC)
 %   dataset = 'LFP'  condition = 0 | 10 | 20 | 25 | 30 | 40 | 50 (degC)
-%                    (run data/prepare_calce_lfp.m first)
+%                    (CALCE data, see the Data section of README.md)
 
-dataset   = 'NMC';
-condition = 25;
+dataset   = 'SIM';
+condition = 'NMC';
 
 repo = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(repo, 'src'));

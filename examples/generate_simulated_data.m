@@ -1,22 +1,21 @@
-%% Generate the simulated datasets of four chemistries (LFP, LMO, NMC, NCA)
+function generate_simulated_data(sim_dir)
+% GENERATE_SIMULATED_DATA  Generate the simulated datasets of four
+% chemistries (LFP, LMO, NMC, NCA).
+%
+%   generate_simulated_data(sim_dir)
+%
 % The 1RC ECM is simulated with the zero-order-hold discretization. The
 % parameter lookup tables R0, R1, C1 and the OCV-SOC curves are taken from
 % Tran et al. (2021), Batteries 7(3), 51 (tables 6-9 and figure 6,
-% digitized), and stored in data/simulation/ECM_params_4chemistries.mat.
-% The current is the CALCE NMC DST profile at 25 degC, scaled to +1C/-2C of
+% digitized), and stored in ECM_params_4chemistries.mat. The current is the
+% CALCE NMC DST profile at 25 degC (DST_current.mat), scaled to +1C/-2C of
 % the nominal capacity; the SOC starts at 90%.
-% Output: data/simulation/sim_data_<chem>.mat
+% Output: <sim_dir>/sim_data_<chem>.mat
 
-repo = fileparts(fileparts(mfilename('fullpath')));
-if ~exist('data_root', 'var'), data_root = fullfile(repo, 'data'); end
+if nargin < 1, sim_dir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'data', 'simulation'); end
 
-params = load(fullfile(repo, 'data', 'simulation', 'ECM_params_4chemistries.mat'));
-f_dst  = fullfile(data_root, 'CALCE', 'NMC_DST_25_80.mat');
-if ~isfile(f_dst)
-    error(['%s not found. The CALCE NMC data are not distributed with this repository; ' ...
-        'see the Data section of README.md.'], f_dst);
-end
-dst    = load(f_dst);
+params = load(fullfile(sim_dir, 'ECM_params_4chemistries.mat'));
+dst    = load(fullfile(sim_dir, 'DST_current.mat'));
 dt = 1;
 z0 = 0.9;
 
@@ -50,7 +49,8 @@ for chem = {'LFP', 'LMO', 'NMC', 'NCA'}
         v1 = exp(-dt/TAU1(k))*v1 + R1(k)*(1 - exp(-dt/TAU1(k)))*ib(k);
     end
 
-    save(fullfile(repo, 'data', 'simulation', ['sim_data_' c '.mat']), 'ib', 'vb', 't', 'z', ...
+    save(fullfile(sim_dir, ['sim_data_' c '.mat']), 'ib', 'vb', 't', 'z', ...
         'R0', 'R1', 'TAU1', 'OCV', 'R0_table', 'R1_table', 'TAU1_table', 'SOC_table', 'SOC_OCV_table');
     fprintf('%s: N = %d, SOC %.3f -> %.3f\n', c, N, max(z), min(z));
+end
 end

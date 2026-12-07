@@ -27,7 +27,8 @@ switch upper(dataset)
     case 'SIM'
         chems = {'LFP', 'LMO', 'NMC', 'NCA'};
         q = find(strcmpi(chems, condition));
-        f = fullfile(data_root, 'simulation', ['sim_data_' chems{q} '.mat']);
+        if strcmpi(profile, 'DST'), name = chems{q}; else, name = [chems{q} '_' upper(profile)]; end
+        f = fullfile(data_root, 'simulation', ['sim_data_' name '.mat']);
         if ~isfile(f), generate_simulated_data(fullfile(data_root, 'simulation')); end
         s = load_file(f);
         d.t = s.t(:); d.ib = s.ib(:); d.vb = s.vb(:); d.z = s.z(:);
@@ -35,7 +36,7 @@ switch upper(dataset)
         ks = [25 20 20 25];
         d.knot_span = ks(q);
         d.lambda = 1e-7;
-        d.valid_profiles = {};
+        d.valid_profiles = {'FUDS', 'US06', 'BJDST'};
 
     case 'NMC'
         cfg = [0 30 1e-8; 25 90 1e-9; 45 80 1e-8];     % temperature, knot span, lambda

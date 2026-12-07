@@ -51,13 +51,19 @@ end
 if ~isempty(ref), legend('Identified', 'True', 'Location', 'best', 'Interpreter', 'tex');
 else, legend('Identified', 'OCV test', 'Location', 'best', 'Interpreter', 'tex'); end
 
+figure('Name', 'Terminal voltage');
+tiledlayout(numel(d.valid_profiles) + 1, 1, 'TileSpacing', 'compact');
+nexttile; plot(d.t(2:end), d.vb(2:end), d.t(2:end), vb_fit, '--', 'LineWidth', 1.5);
+title('DST: fitting', 'Interpreter', 'tex'); ylabel('Voltage (V)', 'Interpreter', 'tex');
+legend('Data', 'Model', 'Location', 'best', 'Interpreter', 'tex');
+
 %% Validation: free-run simulation on unseen profiles
 for p = 1:numel(d.valid_profiles)
     v = load_dataset(dataset, condition, d.valid_profiles{p}, data_root);
     vb_sim = lpv_simulate(v.ib, v.z, c_a1, c_b0, c_b1, c_oc, knots);
     fprintf('%-5s sim RMSE %8.4f mV | VAF %.2f%%\n', d.valid_profiles{p}, rms(v.vb - vb_sim)*1e3, vaf(v.vb, vb_sim));
 
-    figure('Name', ['Validation ' d.valid_profiles{p}]);
-    plot(v.t, v.vb, v.t, vb_sim, '--', 'LineWidth', 1.5);
-    xlabel('Time (s)', 'Interpreter', 'tex'); ylabel('Voltage (V)', 'Interpreter', 'tex'); legend('Measured', 'Model', 'Interpreter', 'tex');
+    nexttile; plot(v.t, v.vb, v.t, vb_sim, '--', 'LineWidth', 1.5);
+    title([d.valid_profiles{p} ': prediction'], 'Interpreter', 'tex'); ylabel('Voltage (V)', 'Interpreter', 'tex');
 end
+xlabel('Time (s)', 'Interpreter', 'tex');

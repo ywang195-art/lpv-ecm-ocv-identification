@@ -1,0 +1,7 @@
+# datasets are downloaded by the user, not distributed
+data/CALCE/
+data/simulation/sim_data_*.mat
+
+*.asv
+*.mex*
+.DS_Store
